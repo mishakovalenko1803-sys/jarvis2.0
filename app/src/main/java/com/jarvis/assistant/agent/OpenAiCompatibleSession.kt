@@ -221,7 +221,22 @@ class OpenAiCompatibleSession(
             Log.i("JarvisTiming", "request provider=${config.preset.label} model=$model stream=$stream local=$onPhone promptChars=${bodyText.length}")
             val request = Request.Builder()
                 .url(config.baseUrl.trimEnd('/') + "/chat/completions")
-                .apply { if (config.apiKey.isNotBlank()) header("Authorization", "Bearer ${config.apiKey}") }
+                .apply {
+                    if (config.apiKey.isNotBlank()) {
+                        if (config.preset.id == "yandex") {
+                            val folderId = model
+                                .takeIf { it.startsWith("gpt://") && it.removePrefix("gpt://").contains('/') }
+                                ?.removePrefix("gpt://")
+                                ?.substringBefore('/')
+                                ?.takeIf { it.isNotBlank() }
+                                ?: throw IOException("Yandex model must be gpt://FOLDER_ID/yandexgpt/latest")
+                            header("Authorization", "Api-Key ${config.apiKey}")
+                            header("OpenAI-Project", folderId)
+                        } else {
+                            header("Authorization", "Bearer ${config.apiKey}")
+                        }
+                    }
+                }
                 .post(bodyText.toRequestBody("application/json".toMediaType()))
                 .build()
             if (cancelled.get()) throw IOException("Cancelled")
