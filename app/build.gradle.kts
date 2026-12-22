@@ -84,7 +84,7 @@ android {
     packaging {
         jniLibs {
             excludes += "**/x86/*.so" // The speech AAR also contains 32-bit x86.
-            useLegacyPackaging = true // compress native libraries: much smaller APK to sideload
+            useLegacyPackaging = false // compress native libraries: much smaller APK to sideload
         }
         resources {
             excludes += setOf(
